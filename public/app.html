@@ -140,7 +140,12 @@ ul.notes { margin: 6px 0 0; padding-left: 18px; font-size: 14px; } ul.notes li {
 .steps li { counter-increment: s; display: grid; grid-template-columns: 28px minmax(0,1fr); gap: 10px; font-size: 14px; }
 .steps li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font: 700 13px var(--f-display); }
 .line-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
-.mapimg { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); margin-top: 10px; }
+.railmap { margin-top: 12px; }
+.rm-route { margin: 0 0 8px; font-size: 14px; background: #fff1f3; border-left: 3px solid #e11d48; padding: 6px 10px; border-radius: 0 8px 8px 0; }
+.rm-tools { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; } .rm-tools .btn { width: 38px; height: 34px; justify-content: center; padding: 0; font-size: 18px; } .rm-hint { font-size: 12px; color: var(--mute); }
+.rm-scroll { overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: #fbfcff; -webkit-overflow-scrolling: touch; max-height: 70vh; }
+.rm-inner svg { display: block; width: 100%; height: auto; }
+.rm-note { font-size: 12px; color: var(--mute); margin: 6px 0 0; }
 .thai { font-size: 17px; line-height: 1.5; background: #fffbe6; border: 1px dashed #e0c560; padding: 10px 12px; border-radius: 10px; }
 
 /* Drawer: side panel on desktop, bottom sheet on phone */
@@ -195,10 +200,12 @@ ul.notes { margin: 6px 0 0; padding-left: 18px; font-size: 14px; } ul.notes li {
 <button class="sosfab" type="button" data-open-sos>SOS</button>
 <div id="drawer-root"></div>
 
+<script src="/assets/rail-map.js"></script>
 <script>
 (function () {
   'use strict';
-  var MAP = '/assets/bangkok-rail-map.png';
+  var mapRoute = '';
+  var ROUTE_OF = { bigc: 'bigc', 'bigc-back': 'bigc', 'airport-in': 'airport', 'airport-out': 'airport', t21: 't21' };
   var TRIP, DAYS, DIRS, CHECK, CALLS, PARTNERS, INS, NOTE, FOOD;
   var ME = null, checks = {}, met = {}, LOG = [];
 
@@ -328,7 +335,7 @@ ul.notes { margin: 6px 0 0; padding-left: 18px; font-size: 14px; } ul.notes li {
     h += '<section class="panel"><h2>Ăn gì, ở đâu</h2>' + rows.map(function (r) {
       return '<div style="display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line)"><div><b style="font-size:13px;color:var(--brand)">' + r[0] + '</b><small class="s">' + r[1] + '</small></div><div>' + esc(r[2]) + (r[3] ? '<br><button class="linkbtn" data-dir="' + r[3] + '">Cách đi →</button>' : '') + '</div></div>';
     }).join('') + '</section>';
-    h += '<section class="panel"><h2>Bản đồ tàu điện Bangkok</h2><p class="muted" style="margin:0;font-size:14px">Khách sạn gần <b>BTS Phrom Phong</b> (xanh lá) và <b>MRT Queen Sirikit National Convention Centre</b> (xanh dương). Bấm vào bản đồ để xem lớn.</p><a href="' + MAP + '" target="_blank" rel="noopener" data-zoom><img class="mapimg" src="' + MAP + '" alt="Bản đồ BTS, MRT và Airport Rail Link Bangkok" loading="lazy"></a></section>';
+    h += '<section class="panel"><h2>Bản đồ tàu điện Bangkok</h2><p class="muted" style="margin:0 0 4px;font-size:14px">Khách sạn gần <b>BTS Phrom Phong</b> (xanh lá) và <b>MRT Queen Sirikit</b> (xanh dương). Chọn tuyến để tô sáng:</p><div class="filters" style="margin:8px 0 0"><button class="chip' + (mapRoute === '' ? ' on' : '') + '" data-mroute="">Toàn bộ</button><button class="chip' + (mapRoute === 'bigc' ? ' on' : '') + '" data-mroute="bigc">→ Big C</button><button class="chip' + (mapRoute === 'airport' ? ' on' : '') + '" data-mroute="airport">↔ Sân bay</button><button class="chip' + (mapRoute === 't21' ? ' on' : '') + '" data-mroute="t21">→ Terminal 21</button></div>' + RailMap.viewer(mapRoute) + '</section>';
     return h;
   }
 
@@ -362,7 +369,7 @@ ul.notes { margin: 6px 0 0; padding-left: 18px; font-size: 14px; } ul.notes li {
       '<ol class="steps">' + d.steps.map(function (s) { return '<li><span>' + s[0] + '</span></li>'; }).join('') + '</ol>' +
       (d.facts ? '<dl class="kv">' + d.facts.map(function (f) { return '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>'; }).join('') + '</dl>' : '') +
       (d.thai ? '<div class="box"><h3>Đưa tài xế</h3><div class="thai">' + esc(TRIP.hotel.thai) + '<br><span style="font-size:14px">' + esc(TRIP.hotel.addr) + '</span></div></div>' : '') +
-      (d.map ? '<a href="' + MAP + '" target="_blank" rel="noopener" data-zoom><img class="mapimg" src="' + MAP + '" alt="Bản đồ tàu điện Bangkok"></a><p class="muted" style="font-size:12.5px">Bấm bản đồ để xem lớn. Xanh lá: BTS Sukhumvit · Xanh dương: MRT Blue · Đỏ sẫm: Airport Rail Link.</p>' : ''));
+      (d.map ? RailMap.viewer(ROUTE_OF[k] || '') : ''));
   }
 
   function openPartner(key) {
@@ -388,7 +395,8 @@ ul.notes { margin: 6px 0 0; padding-left: 18px; font-size: 14px; } ul.notes li {
   }
   function go(t) { tab = t; try { history.replaceState(null, '', '#' + t); } catch (e) {} render(); window.scrollTo(0, 0); }
   function bind(c) {
-    c.querySelectorAll('[data-zoom]').forEach(function (l) { l.addEventListener('click', function (e) { e.preventDefault(); openDrawer('<h2>Bản đồ tàu điện Bangkok</h2><p class="muted" style="margin:0">Dùng hai ngón tay để phóng to.</p><img class="mapimg" src="' + MAP + '" alt="Bản đồ tàu điện Bangkok" style="touch-action:pinch-zoom">'); }); });
+    if (window.RailMap) RailMap.bind(c);
+    c.querySelectorAll('[data-mroute]').forEach(function (b) { b.addEventListener('click', function () { mapRoute = b.getAttribute('data-mroute'); render(); }); });
     c.querySelectorAll('[data-dir]').forEach(function (b) { b.addEventListener('click', function () { openDir(b.getAttribute('data-dir')); }); });
     c.querySelectorAll('[data-partner]').forEach(function (b) { b.addEventListener('click', function () { openPartner(b.getAttribute('data-partner')); }); });
     c.querySelectorAll('[data-day]').forEach(function (b) { b.addEventListener('click', function () { day = b.getAttribute('data-day'); if (tab !== 'plan') go('plan'); else render(); }); });
