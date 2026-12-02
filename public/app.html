@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#060a26">
+<title>Bangkok Trip 2026</title>
+<link rel="icon" href="/assets/logo-matbao.svg">
+<link rel="stylesheet" href="/assets/fonts.css">
+<style>
+/* Same visual system as the MDF 2027 admin dashboard: dark sidebar tabs + light content cards. Mobile first. */
+:root {
+  --bg: #f3f5fb; --panel: #ffffff; --ink: #141b3d; --mute: #646d8f; --line: #e2e6f2; --brand: #0b1440; --accent: #2f5bea;
+  --ok: #157f3b; --ok-bg: #e2f6e9; --warn: #a15c00; --warn-bg: #fff1d6; --bad: #b42318; --bad-bg: #fde7e5; --info: #2848c9; --info-bg: #e6ecff; --dim-bg: #eef0f5;
+  --t-travel: #0e7490; --t-summit: #2f5bea; --t-meet: #7c3aed; --t-meal: #c2410c; --t-free: #157f3b; --t-shop: #be185d;
+  --f-display: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif; --f-body: 'Barlow', 'Segoe UI', Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--f-body); -webkit-text-size-adjust: 100%; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hidden { display: none !important; }
+
+/* Shell (admin layout) */
+.app { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+.side { background: linear-gradient(180deg, rgba(6,10,38,.86), rgba(6,10,38,.97)), url(/assets/background.jpg) 60% 74%/cover; color: #fff; padding: 20px 14px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; }
+.side .logo { padding: 4px 8px 22px; margin-bottom: 8px; border-bottom: 1px solid rgba(127,231,255,.18); }
+.side .logo img { display: block; width: 100%; max-width: 150px; height: auto; }
+.side .logo small { display: block; margin-top: 10px; font: 600 11px/16px var(--f-body); letter-spacing: 1.5px; color: #7fe7ff; text-transform: uppercase; }
+.side .m-logo { display: none; }
+.side button.tab { text-align: left; background: none; border: 0; color: rgba(255,255,255,.75); padding: 10px 12px; border-radius: 8px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.side button.tab:hover { background: rgba(255,255,255,.08); color: #fff; }
+.side button.tab.on { background: rgba(127,231,255,.16); color: #fff; }
+.side button.tab.sos { color: #ffb4ab; }
+.side .count { background: #ffcf4d; color: #1d1600; border-radius: 999px; padding: 0 7px; font-size: 12px; }
+.side a.m-out { display: none; color: rgba(255,255,255,.6); text-decoration: none; padding: 9px 11px; font-weight: 600; white-space: nowrap; font-size: 14px; }
+.ck .by { display: block; margin-top: 3px; font-size: 12px; color: var(--ok); font-weight: 600; } .pc .by { font-size: 12px; color: var(--mute); }
+.logl { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13.5px; } .logl b { color: var(--brand); font-weight: 600; margin-right: 4px; }
+.upl { max-width: 520px; margin: 40px auto; }
+.side .foot { margin-top: auto; font-size: 12px; color: rgba(255,255,255,.6); padding: 10px; }
+main.content { padding: 24px 28px 90px; min-width: 0; width: 100%; max-width: 1100px; margin: 0 auto; }
+.head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.head h1 { color: var(--brand); margin: 0; font: 700 24px/32px var(--f-display); }
+.head .sub { color: var(--mute); font-size: 14px; }
+.banner { padding: 10px 14px; border-radius: 10px; font-size: 14px; margin-bottom: 14px; }
+.banner.warn { background: var(--warn-bg); color: var(--warn); } .banner.info { background: var(--info-bg); color: var(--info); } .banner.bad { background: var(--bad-bg); color: var(--bad); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+.panel h2 { margin: 0 0 10px; font: 600 16px/22px var(--f-display); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.kpi .l { font-size: 11px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--mute); }
+.kpi .v { font: 700 22px/30px var(--f-display); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi .s { font-size: 13px; color: var(--mute); }
+.chip { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.chip.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+.filters { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 2px; scrollbar-width: none; }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-weight: 600; font-size: 14px; text-decoration: none; color: var(--ink); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 600; font-size: 14px; text-align: left; }
+.grid2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; }
+.muted { color: var(--mute); }
+small.s { display: block; font-size: 12.5px; color: var(--mute); }
+
+/* Now card */
+.now { background: linear-gradient(135deg, #0b1440, #2a1f74); color: #fff; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+.now .l { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: #7fe7ff; text-transform: uppercase; }
+.now b { display: block; font: 700 19px/26px var(--f-display); margin-top: 4px; }
+.now .t { font-size: 14px; color: #cdd6ff; margin-top: 2px; }
+.now .cd { font: 700 28px/34px var(--f-display); color: #ffcf4d; font-variant-numeric: tabular-nums; margin-top: 6px; }
+
+/* Timeline */
+.daytabs { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 4px 0 8px; }
+.tl { list-style: none; margin: 0; padding: 0; position: relative; }
+.tl::before { content: ''; position: absolute; left: 61px; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
+.ev { position: relative; display: grid; grid-template-columns: 52px minmax(0,1fr); gap: 20px; padding: 6px 0; }
+.ev .tm { font: 700 13px/20px var(--f-display); color: var(--brand); text-align: right; padding-top: 10px; font-variant-numeric: tabular-nums; }
+.ev .tm span { display: block; font: 500 11.5px/14px var(--f-body); color: var(--mute); }
+.ev::after { content: ''; position: absolute; left: 56px; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: var(--c, var(--accent)); box-shadow: 0 0 0 3px var(--bg); }
+.ev .card { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--c, var(--accent)); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.ev .card b { display: block; font: 600 15px/21px var(--f-display); }
+.ev .card p { margin: 3px 0 0; font-size: 14px; color: #39426b; }
+.ev .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+.ev.past .card { opacity: .55; } .ev.live .card { box-shadow: 0 0 0 2px var(--c); }
+.ev .go { margin-top: 8px; }
+.tag-travel { --c: var(--t-travel); } .tag-summit { --c: var(--t-summit); } .tag-meet { --c: var(--t-meet); } .tag-meal { --c: var(--t-meal); } .tag-free { --c: var(--t-free); } .tag-shop { --c: var(--t-shop); }
+.tp { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; color: #fff; background: var(--c); }
+.tp.lite { background: var(--dim-bg); color: var(--mute); }
+.legend { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+
+/* Ticket / info cards */
+.ticket { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 10px 0 6px; }
+.ticket .ap b { display: block; font: 700 26px/30px var(--f-display); color: var(--brand); }
+.ticket .ap span { font-size: 13px; color: var(--mute); }
+.ticket .ap.r { text-align: right; }
+.ticket .mid { text-align: center; font-size: 12px; color: var(--mute); }
+.ticket .mid i { display: block; font-style: normal; font: 700 15px var(--f-display); color: var(--accent); }
+dl.kv { display: grid; grid-template-columns: 140px minmax(0,1fr); gap: 7px 12px; margin: 10px 0 0; font-size: 14px; }
+dl.kv dt { color: var(--mute); } dl.kv dd { margin: 0; overflow-wrap: anywhere; }
+.code { font: 700 15px var(--f-display); letter-spacing: 1px; background: var(--dim-bg); padding: 1px 8px; border-radius: 6px; }
+.copy { border: 0; background: none; color: var(--accent); font-size: 13px; font-weight: 600; padding: 0 0 0 6px; }
+
+/* Checklist */
+.ck { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ck label { display: grid; grid-template-columns: 24px minmax(0,1fr); gap: 10px; align-items: start; background: #fafbfe; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+.ck input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--ok); }
+.ck .t b { display: block; font-weight: 600; } .ck .t span { font-size: 13px; color: var(--mute); }
+.ck label.done { background: var(--ok-bg); border-color: #bfe5cc; } .ck label.done .t b { text-decoration: line-through; color: var(--ok); }
+.prog { height: 8px; border-radius: 4px; background: var(--dim-bg); overflow: hidden; margin: 4px 0 14px; } .prog i { display: block; height: 100%; background: var(--ok); border-radius: 4px; transition: width .2s; }
+.due { font-size: 12px; font-weight: 700; color: var(--warn); }
+
+/* Partner cards */
+.pcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.pc { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; text-align: left; padding: 0; }
+.pc .bar { padding: 10px 14px; color: #fff; display: flex; gap: 8px; align-items: center; }
+.pc .bar b { font: 700 16px/22px var(--f-display); } .pc .bar .pr { margin-left: auto; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.2); padding: 2px 8px; border-radius: 99px; }
+.pc .bd { padding: 10px 14px 12px; display: grid; gap: 6px; font-size: 14px; }
+.pc .tld { font: 600 13px/18px var(--f-display); color: #0e5a8a; }
+.pc .when { font-size: 13px; color: var(--t-meet); font-weight: 600; }
+.pc .st { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 14px 12px; }
+.pc .st button { padding: 5px 10px; border-radius: 99px; border: 1px solid var(--line); background: #fff; font-size: 12.5px; font-weight: 600; }
+.pc .st button.on { background: var(--ok); border-color: var(--ok); color: #fff; }
+.pc .st button.on.n { background: var(--warn); border-color: var(--warn); }
+
+/* Emergency */
+.sos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.call { display: grid; grid-template-columns: 44px minmax(0,1fr); gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-decoration: none; color: var(--ink); }
+.call i { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-style: normal; font: 700 13px var(--f-display); color: #fff; background: var(--bad); }
+.call b { display: block; font: 600 15px/20px var(--f-display); } .call span { font-size: 13px; color: var(--mute); } .call em { font-style: normal; font: 700 16px var(--f-display); color: var(--bad); display: block; }
+.call.info i { background: var(--info); } .call.info em { color: var(--info); } .call.ok i { background: var(--ok); } .call.ok em { color: var(--ok); }
+.ins { display: grid; gap: 8px; } .ins div { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .ins div b { white-space: nowrap; }
+ul.notes { margin: 6px 0 0; padding-left: 18px; font-size: 14px; } ul.notes li { margin: 4px 0; }
+.sosfab { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 15; background: var(--bad); color: #fff; border: 0; border-radius: 999px; padding: 12px 18px; font: 700 15px var(--f-display); box-shadow: 0 10px 24px rgba(180,35,24,.35); }
+
+/* Directions */
+.steps { list-style: none; margin: 10px 0 0; padding: 0; counter-reset: s; display: grid; gap: 8px; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 28px minmax(0,1fr); gap: 10px; font-size: 14px; }
+.steps li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font: 700 13px var(--f-display); }
+.line-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
+.mapimg { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); margin-top: 10px; }
+.thai { font-size: 17px; line-height: 1.5; background: #fffbe6; border: 1px dashed #e0c560; padding: 10px 12px; border-radius: 10px; }
+
+/* Drawer: side panel on desktop, bottom sheet on phone */
+.drawer-bg { position: fixed; inset: 0; background: rgba(10,15,40,.4); z-index: 20; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: var(--panel); z-index: 21; overflow-y: auto; padding: 22px 22px 40px; box-shadow: -20px 0 50px rgba(0,0,0,.15); overscroll-behavior: contain; }
+.drawer h2 { margin: 0 0 4px; font: 700 20px/28px var(--f-display); padding-right: 44px; }
+.drawer .x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 19px; }
+.box { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-top: 12px; }
+.box h3 { margin: 0 0 6px; font: 600 14px/20px var(--f-display); }
+.box.warnbox { background: #fff8e6; border-color: #f5d48a; }
+.box p { margin: 0; font-size: 14px; white-space: pre-line; }
+.toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: var(--brand); color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 30; font-size: 14px; }
+
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .side { position: sticky; top: 0; height: auto; flex-direction: row; overflow-x: auto; z-index: 10; padding: 8px 10px; gap: 2px; scrollbar-width: none; }
+  .side::-webkit-scrollbar { display: none; }
+  .side .logo, .side .foot { display: none; }
+  .side a.m-out { display: block; }
+  .side .m-logo { display: block; height: 26px; width: auto; flex: 0 0 auto; align-self: center; margin-right: 6px; }
+  .side button.tab { white-space: nowrap; padding: 9px 11px; font-size: 14px; }
+  main.content { padding: 14px 14px 90px; }
+  .head h1 { font-size: 21px; line-height: 28px; }
+  .grid2 { grid-template-columns: 1fr; }
+  .daytabs { top: 46px; }
+  dl.kv { grid-template-columns: 1fr; gap: 1px; } dl.kv dd { margin-bottom: 8px; }
+  .drawer { top: auto; left: 0; width: 100%; max-height: 88vh; border-radius: 18px 18px 0 0; padding: 22px 16px calc(32px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 50px rgba(0,0,0,.2); }
+  .drawer::before { content: ''; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: #cfd5e6; }
+  .pcards { grid-template-columns: 1fr; }
+}
+@media (min-width: 901px) { .sosfab { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" aria-label="Lịch trình Bangkok">
+    <div class="logo"><img src="/assets/logo-matbao.svg" alt="Mắt Bão"><small>Bangkok · 5–7/12/2026</small></div>
+    <img class="m-logo" src="/assets/logo-matbao.svg" alt="Mắt Bão">
+    <button class="tab" data-tab="home">Tổng quan</button>
+    <button class="tab" data-tab="plan">Lịch từng ngày</button>
+    <button class="tab" data-tab="trip">Bay &amp; khách sạn</button>
+    <button class="tab" data-tab="check">Checklist <span class="count" id="ck-count"></span></button>
+    <button class="tab" data-tab="partners">Đối tác cần gặp</button>
+    <button class="tab" data-tab="food">Ăn uống &amp; Big C</button>
+    <button class="tab sos" data-tab="sos">Khẩn cấp</button>
+    <a class="tab m-out" href="/logout">Đăng xuất</a>
+    <div class="foot">Giờ Bangkok = giờ Việt Nam (UTC+7)<div id="me" style="margin-top:10px"></div><a href="#" id="upd" style="color:#7fe7ff">Cập nhật dữ liệu chuyến đi</a> · <a href="/logout" style="color:#7fe7ff">Đăng xuất</a></div>
+  </nav>
+  <main class="content" id="view" tabindex="-1"></main>
+</div>
+<button class="sosfab" type="button" data-open-sos>SOS</button>
+<div id="drawer-root"></div>
+
+<script>
+(function () {
+  'use strict';
+  var MAP = '/assets/bangkok-rail-map.png';
+  var TRIP, DAYS, DIRS, CHECK, CALLS, PARTNERS, INS, NOTE, FOOD;
+  var ME = null, checks = {}, met = {}, LOG = [];
+
+  /* ───────── Helpers ───────── */
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var isDone = function (id) { return !!(checks[id] && checks[id].done); };
+  var metV = function (k) { return met[k] ? met[k].v : ''; };
+  function who(x) { if (!x || !x.by) return ''; var t = new Date(x.at); var p = function (n) { return (n < 10 ? '0' : '') + n; }; var b = new Date(t.getTime() + 7 * 3600e3); return esc(x.byName || x.by) + ' · ' + p(b.getUTCHours()) + ':' + p(b.getUTCMinutes()) + ' ' + p(b.getUTCDate()) + '/' + p(b.getUTCMonth() + 1); }
+  function api(path, body) {
+    return fetch(path, { method: body ? 'POST' : 'GET', credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json', 'X-Trip': '1' } : {}, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { if (r.status === 401) { location.href = '/login'; throw new Error('auth'); } return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Lỗi ' + r.status); return j; }); });
+  }
+  function applyState(st) { checks = st.checks || {}; met = st.met || {}; LOG = st.log || []; }
+  var TYPE = { travel: 'Di chuyển', summit: 'Summit', meet: 'Gặp đối tác', meal: 'Ăn uống', free: 'Tự do', shop: 'Mua sắm' };
+  function bkkNow() { return new Date(Date.now() + 7 * 3600e3); } // shift so getUTC* gives Bangkok wall time
+  function at(date, hm) { return Date.parse(date + 'T' + hm + ':00+07:00'); }
+  function toast(m) { var t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 1800); }
+  function tel(n) { return 'tel:' + n.replace(/[^\d+]/g, ''); }
+
+  function allEvents() {
+    var out = [];
+    DAYS.forEach(function (d) { d.items.forEach(function (it) { out.push({ d: d, it: it, s: at(d.date, it[0]), e: at(d.date, it[1]) }); }); });
+    return out;
+  }
+
+  /* ───────── Views ───────── */
+  var tab = 'home', day = null;
+
+  function vHome() {
+    var now = Date.now(), ev = allEvents().filter(function (x) { return x.d.id !== 'd8'; });
+    var cur = ev.filter(function (x) { return x.s <= now && now < x.e; })[0], next = ev.filter(function (x) { return x.s > now; })[0];
+    var first = ev[0];
+    var h = '<div class="head"><h1>Công tác Bangkok · Domain Summit Asia 2026</h1><span class="sub">5–7/12/2026 · ' + esc(TRIP.people.join(' & ')) + '</span></div>';
+    var box;
+    if (now < first.s) {
+      box = '<div class="now"><div class="l">Còn lại tới giờ bay</div><div class="cd" id="cd"></div><b>' + esc(TRIP.flights[0].no + ' · ' + TRIP.flights[0].dep + ' · ' + DAYS[0].label) + '</b><div class="t">' + esc(first.it[3] + ' · ' + first.it[0] + '–' + first.it[1]) + '</div></div>';
+    } else if (cur || next) {
+      var x = cur || next;
+      box = '<div class="now"><div class="l">' + (cur ? 'Đang diễn ra' : 'Tiếp theo') + ' · ' + esc(x.d.label) + ' ' + esc(x.it[0]) + '</div><b>' + esc(x.it[3]) + '</b><div class="t">' + esc(x.it[4] || '') + '</div>' + (x.it[5] ? '<button class="btn" style="margin-top:10px" data-dir="' + x.it[5] + '">Cách đi</button>' : '') + '</div>';
+    } else box = '<div class="now"><div class="l">Chuyến đi đã kết thúc</div><b>Nhớ gửi email cảm ơn đối tác trong 2 ngày.</b></div>';
+    var done = CHECK.reduce(function (a, g) { return a + g[1].filter(function (c) { return isDone(c[0]); }).length; }, 0), total = CHECK.reduce(function (a, g) { return a + g[1].length; }, 0);
+    var mtot = PARTNERS.filter(function (p) { return p.meet; }).length, mdone = PARTNERS.filter(function (p) { return p.meet && metV(p.key) === 'y'; }).length;
+    h += box + '<div class="kpis">' +
+      kpi('Chuyến đi', TRIP.flights[0].no, TRIP.flights[0].date.slice(8) + '/12 · ' + TRIP.flights[0].dep + ' → ' + TRIP.flights[0].arr) + kpi('Chuyến về', TRIP.flights[1].no, TRIP.flights[1].date.slice(8) + '/12 · ' + TRIP.flights[1].dep + ' → ' + TRIP.flights[1].arr) +
+      kpi('Checklist', done + '/' + total, 'việc đã xong') + kpi('Đối tác đã gặp', mdone + '/' + mtot, 'cần gặp tại Summit') + '</div>';
+    if (NOTE) h += '<div class="banner warn">' + NOTE + '</div>';
+    h += '<div class="grid2"><section class="panel"><h2>3 ngày tóm tắt</h2>' + DAYS.slice(0, 3).map(function (d) {
+      return '<button class="linkbtn" style="display:block;margin:8px 0" data-day="' + d.id + '"><b style="color:var(--brand)">' + esc(d.label) + '</b> · ' + esc(d.title) + ' →</button>';
+    }).join('') + '</section><section class="panel"><h2>Liên hệ nhanh</h2>' +
+      '<a class="call" href="' + tel(CALLS[0][3]) + '"><i>BH</i><div><b>Bảo hiểm 24/7 (EATH)</b><em>' + CALLS[0][3] + '</em></div></a>' +
+      '<div style="height:8px"></div><a class="call" href="' + tel('1155') + '"><i>1155</i><div><b>Cảnh sát du lịch</b><em>1155</em></div></a>' +
+      '<div style="margin-top:10px"><button class="linkbtn" data-tabgo="sos">Xem tất cả số khẩn cấp và lưu ý bảo hiểm →</button></div></section></div>';
+    return h;
+  }
+
+  function kpi(l, v, s) { return '<div class="kpi"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + s + '</div></div>'; }
+
+  function vPlan() {
+    if (!day) { var n = bkkNow().toISOString().slice(0, 10); day = (DAYS.filter(function (d) { return d.date === n; })[0] || DAYS[0]).id; }
+    var d = DAYS.filter(function (x) { return x.id === day; })[0], now = Date.now();
+    var h = '<div class="head"><h1>Lịch từng ngày</h1><span class="sub">Giờ Bangkok · bấm “Cách đi” để xem đường đi</span></div>';
+    h += '<div class="daytabs"><div class="filters">' + DAYS.map(function (x) { return '<button class="chip' + (x.id === day ? ' on' : '') + '" data-day="' + x.id + '">' + esc(x.label) + '</button>'; }).join('') + '</div></div>';
+    h += '<p class="muted" style="margin:0 0 10px"><b style="color:var(--brand)">' + esc(d.title) + '</b></p>';
+    h += '<div class="legend">' + Object.keys(TYPE).map(function (k) { return '<span class="tp tag-' + k + '">' + TYPE[k] + '</span>'; }).join('') + '</div>';
+    h += '<ol class="tl">' + d.items.map(function (it) {
+      var s = at(d.date, it[0]), e = at(d.date, it[1]), st = now >= e ? ' past' : (now >= s ? ' live' : '');
+      var p = it[6] ? PARTNERS.filter(function (x) { return x.company === it[6]; })[0] : null;
+      return '<li class="ev tag-' + it[2] + st + '"><div class="tm">' + it[0] + '<span>' + it[1] + '</span></div><div class="card"><b>' + esc(it[3]) + '</b>' + (it[4] ? '<p>' + esc(it[4]) + '</p>' : '') +
+        '<div class="tags"><span class="tp">' + TYPE[it[2]] + '</span>' + (st === ' live' ? '<span class="pill" style="background:var(--ok-bg);color:var(--ok)">Đang diễn ra</span>' : '') + '</div>' +
+        ((it[5] || p) ? '<div class="go">' + (it[5] ? '<button class="btn" data-dir="' + it[5] + '">Cách đi</button> ' : '') + (p ? '<button class="btn" data-partner="' + esc(p.key) + '">Brief ' + esc(p.company) + '</button>' : '') + '</div>' : '') + '</div></li>';
+    }).join('') + '</ol>';
+    return h;
+  }
+
+  function vTrip() {
+    var h = '<div class="head"><h1>Chuyến bay & khách sạn</h1><span class="sub">' + esc(TRIP.airline || '') + ' · mã đặt chỗ <span class="code">' + TRIP.booking + '</span><button class="copy" data-copy="' + TRIP.booking + '">Sao chép</button></span></div>';
+    h += '<div class="grid2">' + TRIP.flights.map(function (f) {
+      return '<section class="panel"><h2>' + (f.from === 'SGN' ? 'Chiều đi' : 'Chiều về') + ' · ' + f.no + '</h2><div class="ticket"><div class="ap"><b>' + f.from + '</b><span>' + esc(f.fromN) + '</span></div><div class="mid"><i>' + f.no + '</i>' + f.date.slice(8) + '/12</div><div class="ap r"><b>' + f.to + '</b><span>' + esc(f.toN) + '</span></div></div>' +
+        '<dl class="kv"><dt>Khởi hành</dt><dd><b>' + f.dep + '</b> · ' + esc(f.fromN) + (f.fromT ? ' · ' + f.fromT : '') + '</dd><dt>Đến</dt><dd><b>' + f.arr + '</b> · ' + esc(f.toN) + (f.toT ? ' · ' + f.toT : '') + '</dd><dt>Hành khách</dt><dd>' + TRIP.people.map(esc).join('<br>') + '</dd><dt>Hạng · hành lý</dt><dd>Eco · có hành lý ký gửi</dd><dt>Ghế</dt><dd>Chưa chọn, chọn khi check-in online</dd></dl><p class="muted" style="font-size:13px;margin:10px 0 0">' + esc(f.note) + '</p></section>';
+    }).join('') + '</div>';
+    var H = TRIP.hotel;
+    h += '<section class="panel"><h2>' + esc(H.name) + '</h2><dl class="kv"><dt>Địa chỉ</dt><dd>' + esc(H.addr) + '</dd><dt>Mã đặt phòng</dt><dd>' + H.conf.map(function (c) { return esc(c[0]) + ': <span class="code">' + c[1] + '</span>'; }).join('<br>') + '</dd>' +
+      '<dt>Phòng</dt><dd>' + esc(H.room) + '</dd><dt>Ngày</dt><dd>' + esc(H.dates) + '</dd>' +
+      '<dt>Thanh toán</dt><dd>' + H.payer + '</dd><dt>Ưu đãi</dt><dd>' + H.perk + '</dd>' +
+      '<dt>Nhận phòng</dt><dd>' + esc(H.checkin) + '</dd><dt>Trả phòng</dt><dd>' + esc(H.checkout) + '</dd><dt>Phụ phí</dt><dd>' + H.fees + '</dd>' +
+      '<dt>Liên hệ</dt><dd><a href="' + tel(H.tel) + '">' + H.tel + '</a> · <a href="mailto:' + H.mail + '">' + H.mail + '</a></dd></dl>' +
+      '<div class="box"><h3>Đưa tài xế taxi</h3><div class="thai">' + esc(H.thai) + '<br><span style="font-size:14px">' + esc(H.addr) + '</span></div></div></section>';
+    return h;
+  }
+
+  function vCheck() {
+    var done = 0, total = 0;
+    CHECK.forEach(function (g) { g[1].forEach(function (c) { total++; if (isDone(c[0])) done++; }); });
+    var h = '<div class="head"><h1>Checklist</h1><span class="sub">' + done + '/' + total + ' việc · dùng chung cho cả đoàn, lưu trên server</span></div><div class="prog"><i style="width:' + Math.round(done / total * 100) + '%"></i></div>';
+    h += CHECK.map(function (g) {
+      return '<section class="panel"><h2>' + esc(g[0]) + '</h2><ul class="ck">' + g[1].map(function (c) {
+        var x = checks[c[0]], d = isDone(c[0]);
+        return '<li><label class="' + (d ? 'done' : '') + '"><input type="checkbox" data-ck="' + c[0] + '"' + (d ? ' checked' : '') + '><span class="t"><b>' + esc(c[1]) + '</b>' + (c[2] ? '<span>' + esc(c[2]) + '</span>' : '') + (c[3] && !d ? ' <span class="due">Hạn ' + c[3] + '</span>' : '') +
+          (x && x.by ? '<span class="by">' + (d ? '✓ ' : 'Bỏ tích: ') + who(x) + '</span>' : '') + '</span></label></li>';
+      }).join('') + '</ul></section>';
+    }).join('');
+    h += '<section class="panel"><h2>Nhật ký thay đổi</h2>' + (LOG.length ? '<ul class="logl">' + LOG.slice(0, 40).map(function (l) { return '<li><b>' + who(l) + '</b> ' + esc(l.text) + '</li>'; }).join('') + '</ul>' : '<p class="muted" style="margin:0">Chưa có thay đổi nào.</p>') + '</section>';
+    return h;
+  }
+
+  var pf = 'meet';
+  function vPartners() {
+    var list = PARTNERS.filter(function (p) { return pf === 'all' || (pf === 'meet' ? p.meet : pf === 'connector' ? p.group === 'connector' : (!p.meet && p.group !== 'connector')); });
+    var c = function (f) { return PARTNERS.filter(f).length; };
+    var h = '<div class="head"><h1>Đối tác cần gặp</h1><span class="sub">Theo danh sách đã chốt · bấm thẻ để xem brief</span></div>';
+    h += '<div class="filters">' + [['meet', 'Cần gặp tại Summit', c(function (p) { return p.meet; })], ['connector', 'Người kết nối', c(function (p) { return p.group === 'connector'; })], ['intro', 'Nhờ giới thiệu', c(function (p) { return !p.meet && p.group !== 'connector'; })]].map(function (x) { return '<button class="chip' + (pf === x[0] ? ' on' : '') + '" data-pf="' + x[0] + '">' + x[1] + ' (' + x[2] + ')</button>'; }).join('') + '</div>';
+    var BAR = { sponsor: '#b45309', A: '#157f3b', B: '#a15c00', C: '#646d8f' };
+    h += '<div class="pcards">' + list.map(function (p) {
+      var m = metV(p.key), mx = met[p.key];
+      return '<div class="pc"><button class="linkbtn" style="display:block;width:100%;color:inherit" data-partner="' + esc(p.key) + '"><div class="bar" style="background:' + (p.group === 'sponsor' ? BAR.sponsor : BAR[p.priority] || '#646d8f') + '"><b>' + esc(p.company) + '</b><span class="pr">' + esc(p.group === 'sponsor' ? 'Tài trợ' : p.priority) + '</span></div>' +
+        '<div class="bd">' + (p.tlds ? '<div class="tld">' + esc(p.tlds) + '</div>' : '') + '<div><b>' + esc(p.people || '—') + '</b></div>' + (p.slot ? '<div class="when">⏱ ' + esc(p.slot) + '</div>' : '') + '<div>' + esc(p.goal) + '</div></div></button>' +
+        (p.meet || p.group === 'connector' ? '<div class="st"><button data-met="' + esc(p.key) + '" data-v="y" class="' + (m === 'y' ? 'on' : '') + '">Đã gặp</button><button data-met="' + esc(p.key) + '" data-v="n" class="' + (m === 'n' ? 'on n' : '') + '">Chưa gặp được</button>' + (mx && mx.by ? '<span class="by" style="align-self:center">' + who(mx) + '</span>' : '') + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+    return h;
+  }
+
+  function vFood() {
+    var h = '<div class="head"><h1>Ăn uống & mua sắm</h1><span class="sub">Lấp các khung giờ trống, đi bằng BTS/MRT</span></div>';
+    var rows = FOOD || [];
+    h += '<section class="panel" style="border-top:4px solid var(--t-shop)"><h2>Big C: khung giờ duy nhất là chiều thứ Bảy 5/12</h2><p style="margin:0 0 10px;font-size:14px">Hai ngày Summit kín lịch và thứ Hai phải ra sân bay. Đi <b>Big C CentralWorld</b> (chi nhánh Ratchadamri, ngay đối diện CentralWorld): đông và đủ hàng nhất khu trung tâm, chỉ 4 trạm BTS từ khách sạn, mua xong ghé CentralWorld luôn. Hàng mua để trong phòng, hôm về cho vào hành lý ký gửi.</p><button class="btn primary" data-dir="bigc">Xem cách đi Big C CentralWorld</button> <button class="btn" data-dir="bigc-back">Cách về</button></section>';
+    h += '<section class="panel"><h2>Ăn gì, ở đâu</h2>' + rows.map(function (r) {
+      return '<div style="display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line)"><div><b style="font-size:13px;color:var(--brand)">' + r[0] + '</b><small class="s">' + r[1] + '</small></div><div>' + esc(r[2]) + (r[3] ? '<br><button class="linkbtn" data-dir="' + r[3] + '">Cách đi →</button>' : '') + '</div></div>';
+    }).join('') + '</section>';
+    h += '<section class="panel"><h2>Bản đồ tàu điện Bangkok</h2><p class="muted" style="margin:0;font-size:14px">Khách sạn gần <b>BTS Phrom Phong</b> (xanh lá) và <b>MRT Queen Sirikit National Convention Centre</b> (xanh dương). Bấm vào bản đồ để xem lớn.</p><a href="' + MAP + '" target="_blank" rel="noopener" data-zoom><img class="mapimg" src="' + MAP + '" alt="Bản đồ BTS, MRT và Airport Rail Link Bangkok" loading="lazy"></a></section>';
+    return h;
+  }
+
+  function vSos() {
+    var h = '<div class="head"><h1>Khẩn cấp</h1><span class="sub">Bấm vào số để gọi</span></div>';
+    h += '<div class="sos-grid">' + CALLS.map(function (c) { return '<a class="call ' + c[0] + '" href="' + tel(c[3]) + '"><i>' + c[1] + '</i><div><b>' + esc(c[2]) + '</b><em>' + esc(c[3]) + '</em>' + (c[4] ? '<span>' + esc(c[4]) + '</span>' : '') + '</div></a>'; }).join('') + '</div>';
+    if (INS) {
+      h += '<section class="panel" style="margin-top:14px;border-top:4px solid var(--bad)"><h2>Bảo hiểm du lịch · ' + esc(INS.insurer) + '</h2><dl class="kv"><dt>Số hợp đồng</dt><dd><span class="code">' + esc(INS.policy) + '</span><button class="copy" data-copy="' + esc(INS.policy) + '">Sao chép</button></dd><dt>Chương trình</dt><dd>' + esc(INS.plan) + '</dd><dt>Thời hạn</dt><dd>' + esc(INS.period) + '</dd><dt>Người được BH</dt><dd>' + esc(INS.insured) + '</dd><dt>Cứu trợ 24/7</dt><dd><a href="' + tel(INS.sos) + '"><b>' + esc(INS.sos) + '</b></a> (' + esc(INS.sosName) + ')</dd></dl>' +
+        '<div class="box"><h3>Khi gọi ' + esc(INS.sosName) + ', đọc ngay</h3><p>Họ tên · số hợp đồng ' + esc(INS.policy) + ' · chương trình ' + esc(INS.plan.split(' · ')[0]) + ' · thời hạn ' + esc(INS.period) + ' · đang ở đâu · chuyện gì xảy ra · số điện thoại để gọi lại.</p></div>' +
+        '<div class="box"><h3>Quyền lợi chính (mỗi người)</h3><div class="ins">' + INS.benefits.map(function (r) { return '<div><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + ' ₫</b></div>'; }).join('') + '</div></div>' +
+        '<div class="box warnbox"><h3>Lưu ý quan trọng</h3><ul class="notes">' + INS.notes.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul></div></section>';
+    }
+    h += '<section class="panel"><h2>Nếu mất hộ chiếu</h2><ul class="notes"><li>Báo <b>Cảnh sát du lịch 1155</b>, xin biên bản mất hộ chiếu.</li><li>Liên hệ <b>Đại sứ quán Việt Nam</b> (83/1 Wireless Road) để làm giấy thông hành về nước.</li><li>Gọi đường dây cứu trợ của bảo hiểm; chi phí làm lại giấy tờ thuộc quyền lợi “mất giấy tờ thông hành”.</li><li>Nên chụp sẵn hộ chiếu, lưu trong điện thoại và email.</li></ul></section>';
+    return h;
+  }
+
+  /* ───────── Drawers ───────── */
+  function openDrawer(inner) {
+    var root = $('#drawer-root');
+    root.innerHTML = '<div class="drawer-bg" data-close></div><aside class="drawer" role="dialog" aria-modal="true" tabindex="-1"><button class="x" data-close aria-label="Đóng">×</button>' + inner + '</aside>';
+    root.querySelector('.drawer').focus();
+    root.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', closeDrawer); });
+    bind(root);
+  }
+  function closeDrawer() { $('#drawer-root').innerHTML = ''; }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+
+  function openDir(k) {
+    var d = DIRS[k]; if (!d) return;
+    openDrawer('<h2>' + esc(d.title) + '</h2>' + (d.sub ? '<p class="muted" style="margin:0">' + esc(d.sub) + '</p>' : '') +
+      '<ol class="steps">' + d.steps.map(function (s) { return '<li><span>' + s[0] + '</span></li>'; }).join('') + '</ol>' +
+      (d.facts ? '<dl class="kv">' + d.facts.map(function (f) { return '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>'; }).join('') + '</dl>' : '') +
+      (d.thai ? '<div class="box"><h3>Đưa tài xế</h3><div class="thai">' + esc(TRIP.hotel.thai) + '<br><span style="font-size:14px">' + esc(TRIP.hotel.addr) + '</span></div></div>' : '') +
+      (d.map ? '<a href="' + MAP + '" target="_blank" rel="noopener" data-zoom><img class="mapimg" src="' + MAP + '" alt="Bản đồ tàu điện Bangkok"></a><p class="muted" style="font-size:12.5px">Bấm bản đồ để xem lớn. Xanh lá: BTS Sukhumvit · Xanh dương: MRT Blue · Đỏ sẫm: Airport Rail Link.</p>' : ''));
+  }
+
+  function openPartner(key) {
+    var p = PARTNERS.filter(function (x) { return x.key === key; })[0]; if (!p) return;
+    var B = function (t, v, cls) { return v ? '<div class="box' + (cls ? ' ' + cls : '') + '"><h3>' + t + '</h3><p>' + esc(v) + '</p></div>' : ''; };
+    openDrawer('<h2>' + esc(p.company) + '</h2><p class="muted" style="margin:0">' + esc(p.who) + '</p>' +
+      '<dl class="kv"><dt>Người gặp</dt><dd>' + esc(p.people || '—') + '</dd>' + (p.tlds ? '<dt>Đuôi tên miền</dt><dd>' + esc(p.tlds) + '</dd>' : '') + (p.session ? '<dt>Lịch nói</dt><dd>' + esc(p.session) + '</dd>' : '') + (p.slot ? '<dt>Gợi ý gặp</dt><dd><b>' + esc(p.slot) + '</b></dd>' : '') + '<dt>Gói MDF</dt><dd>' + esc(p.mdf || '—') + '</dd>' + (p.vibeShare ? '<dt>Vibe Tết</dt><dd>' + esc(p.vibeShare) + (p.vibe ? ' · ' + esc(p.vibe) : '') + '</dd>' : '') + '</dl>' +
+      B('Mục tiêu', p.goal) + B('Nói gì', p.talk) + B('⚠ Cần chú ý', p.care, 'warnbox') + B('Bước tiếp theo', p.next));
+  }
+
+  /* ───────── Render & bind ───────── */
+  var VIEWS = { home: vHome, plan: vPlan, trip: vTrip, check: vCheck, partners: vPartners, food: vFood, sos: vSos };
+  var cdTimer = null;
+  function render() {
+    document.querySelectorAll('.side .tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); });
+    var on = document.querySelector('.side .tab.on'); if (on && window.innerWidth <= 900) { try { on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} }
+    var v = $('#view'); v.innerHTML = VIEWS[tab](); bind(v);
+    var left = 0; CHECK.forEach(function (g) { g[1].forEach(function (c) { if (!checks[c[0]]) left++; }); });
+    $('#ck-count').textContent = left; $('#ck-count').classList.toggle('hidden', !left);
+    clearInterval(cdTimer);
+    var cd = $('#cd');
+    if (cd) { var tick = function () { var ms = at(TRIP.flights[0].date, TRIP.flights[0].dep) - Date.now(); if (ms < 0) return render(); var d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60; cd.textContent = d + ' ngày ' + h + ' giờ ' + m + ' phút'; }; tick(); cdTimer = setInterval(tick, 30000); }
+  }
+  function go(t) { tab = t; try { history.replaceState(null, '', '#' + t); } catch (e) {} render(); window.scrollTo(0, 0); }
+  function bind(c) {
+    c.querySelectorAll('[data-zoom]').forEach(function (l) { l.addEventListener('click', function (e) { e.preventDefault(); openDrawer('<h2>Bản đồ tàu điện Bangkok</h2><p class="muted" style="margin:0">Dùng hai ngón tay để phóng to.</p><img class="mapimg" src="' + MAP + '" alt="Bản đồ tàu điện Bangkok" style="touch-action:pinch-zoom">'); }); });
+    c.querySelectorAll('[data-dir]').forEach(function (b) { b.addEventListener('click', function () { openDir(b.getAttribute('data-dir')); }); });
+    c.querySelectorAll('[data-partner]').forEach(function (b) { b.addEventListener('click', function () { openPartner(b.getAttribute('data-partner')); }); });
+    c.querySelectorAll('[data-day]').forEach(function (b) { b.addEventListener('click', function () { day = b.getAttribute('data-day'); if (tab !== 'plan') go('plan'); else render(); }); });
+    c.querySelectorAll('[data-tabgo]').forEach(function (b) { b.addEventListener('click', function () { go(b.getAttribute('data-tabgo')); }); });
+    c.querySelectorAll('[data-pf]').forEach(function (b) { b.addEventListener('click', function () { pf = b.getAttribute('data-pf'); render(); }); });
+    c.querySelectorAll('[data-ck]').forEach(function (i) { i.addEventListener('change', function () { var id = i.getAttribute('data-ck'); i.disabled = true; api('/api/check', { id: id, done: i.checked }).then(function (st) { applyState(st); render(); }).catch(function (e) { if (e.message !== 'auth') { toast(e.message); render(); } }); }); });
+    c.querySelectorAll('[data-met]').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); var k = b.getAttribute('data-met'), v = b.getAttribute('data-v'); api('/api/met', { key: k, v: metV(k) === v ? '' : v }).then(function (st) { applyState(st); render(); }).catch(function (er) { if (er.message !== 'auth') toast(er.message); }); }); });
+    c.querySelectorAll('[data-copy]').forEach(function (b) { b.addEventListener('click', function () { var t = b.getAttribute('data-copy'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('Đã sao chép ' + t); }, function () { toast(t); }); }); });
+  }
+  document.querySelectorAll('.side .tab').forEach(function (b) { b.addEventListener('click', function () { go(b.getAttribute('data-tab')); }); });
+  document.querySelector('[data-open-sos]').addEventListener('click', function () { go('sos'); });
+  function vUpload(msg) {
+    return '<div class="panel upl"><h2>Tải dữ liệu chuyến đi</h2><p style="font-size:14px">' + (msg || 'Server chưa có dữ liệu chuyến đi.') + ' Chọn file <b>trip-data.json</b> (vé, khách sạn, bảo hiểm, đối tác). File chỉ lưu trên server, không nằm trong GitHub.</p><input type="file" id="tripfile" accept="application/json,.json"><p class="muted" id="upmsg" style="font-size:13px"></p>' + (TRIP ? '<button class="btn" data-tabgo="home">Quay lại</button>' : '') + '</div>';
+  }
+  function showUpload(msg) {
+    var v = $('#view'); v.innerHTML = vUpload(msg); bind(v);
+    $('#tripfile').addEventListener('change', function (e) {
+      var f = e.target.files[0]; if (!f) return;
+      f.text().then(function (t) { var j = JSON.parse(t); return api('/api/data', j); }).then(function () { location.hash = '#home'; location.reload(); })
+        .catch(function (er) { $('#upmsg').textContent = 'Không tải được: ' + (er.message || 'file không hợp lệ'); });
+    });
+  }
+  function useData(d) { TRIP = d.TRIP; DAYS = d.DAYS; DIRS = d.DIRS; CHECK = d.CHECK; CALLS = d.CALLS; PARTNERS = d.PARTNERS || []; INS = d.INS; NOTE = d.NOTE; FOOD = d.FOOD; }
+  function refresh() { if (document.hidden || !TRIP) return; api('/api/state').then(function (st) { var before = JSON.stringify([checks, met]); applyState(st); if (JSON.stringify([checks, met]) !== before && !$('#drawer-root').innerHTML) render(); }).catch(function () {}); }
+  document.addEventListener('visibilitychange', refresh);
+  var h0 = (location.hash || '').slice(1); if (VIEWS[h0]) tab = h0;
+  window.addEventListener('hashchange', function () { var h = (location.hash || '').slice(1); if (VIEWS[h] && h !== tab && TRIP) { tab = h; closeDrawer(); render(); window.scrollTo(0, 0); } });
+  api('/api/me').then(function (me) {
+    ME = me; $('#me').textContent = 'Đăng nhập: ' + me.name + ' (' + me.email + ')';
+    $('#upd').addEventListener('click', function (e) { e.preventDefault(); showUpload('Tải bản mới để thay dữ liệu hiện tại.'); });
+    return fetch('/api/data', { credentials: 'same-origin' });
+  }).then(function (r) {
+    if (r.status === 404) { showUpload(); throw new Error('nodata'); }
+    if (!r.ok) throw new Error('Lỗi ' + r.status);
+    return r.json();
+  }).then(function (d) { useData(d); return api('/api/state'); })
+    .then(function (st) { applyState(st); render(); setInterval(refresh, 30000); })
+    .catch(function (e) { if (e.message !== 'auth' && e.message !== 'nodata') $('#view').innerHTML = '<div class="banner bad">' + esc(e.message) + '</div>'; });
+})();
+</script>
+</body>
+</html>

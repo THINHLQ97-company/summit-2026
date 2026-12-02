@@ -1,0 +1,6 @@
+# Runtime data (trip details, checklist state) and secrets never go to git.
+data/
+.env
+trip-data.json
+*.log
+node_modules/

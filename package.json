@@ -1,0 +1,9 @@
+{
+  "name": "summit-2026",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Domain Summit Asia 2026 · Bangkok trip page with Google sign-in and a shared checklist",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
