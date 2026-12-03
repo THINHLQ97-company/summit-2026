@@ -408,7 +408,7 @@ ul.notes { margin: 6px 0 0; padding-left: 18px; font-size: 14px; } ul.notes li {
       h += '<div class="ap-day"><h2>' + esc(d.label) + ' · ' + esc(d.title) + '</h2>' + ms.map(function (m) {
         var s = apStatus(m), e = m.email || { state: 'none' }, x = appt[m.id];
         var p = PARTNERS.filter(function (q) { return q.company === m.partner || q.key === m.partnerKey; })[0];
-        var mail = '<div class="mail ' + (s === 'sent' || s === 'confirmed' || s === 'met' ? 'sent' : e.state) + '"><b>✉ ' + (s === 'sent' && e.state === 'todo' ? 'Đã gửi email' : MAIL[e.state] || '') + '</b>' +
+        var mail = '<div class="mail ' + (s === 'sent' || s === 'confirmed' || s === 'met' ? 'sent' : e.state) + '"><b>✉ ' + (s === 'sent' && e.state === 'todo' ? 'Đã gửi email' : e.label || MAIL[e.state] || '') + '</b>' +
           (e.date ? ' · ' + esc(e.date) : '') + (e.to ? '<br>Tới: ' + esc(e.to) : '') + (e.subject ? '<br>Tiêu đề: “' + esc(e.subject) + '”' : '') + (e.text ? '<br>' + esc(e.text) : '') + '</div>';
         return '<div class="ap' + (s === 'met' ? ' done' : s === 'skip' ? ' skip' : apNeeds(m) ? ' need' : '') + '"><div class="tm">' + esc(m.start) + (m.end ? '<span>' + esc(m.end) + '</span>' : '') + '</div><div>' +
           '<b class="pn2">' + esc(m.partner) + '</b><div class="who2">' + esc(m.who || '') + '</div>' + (m.where ? '<div class="where">📍 ' + esc(m.where) + '</div>' : '') + mail +
