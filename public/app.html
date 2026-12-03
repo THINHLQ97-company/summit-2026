@@ -141,6 +141,7 @@ dl.kv dt { color: var(--mute); } dl.kv dd { margin: 0; overflow-wrap: anywhere; 
 .call { display: grid; grid-template-columns: 44px minmax(0,1fr); gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-decoration: none; color: var(--ink); }
 .call i { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-style: normal; font: 700 13px var(--f-display); color: #fff; background: var(--bad); }
 .call b { display: block; font: 600 15px/20px var(--f-display); } .call span { font-size: 13px; color: var(--mute); } .call em { font-style: normal; font: 700 16px var(--f-display); color: var(--bad); display: block; }
+.call .kind { display: block; font-size: 12px; font-weight: 600; color: var(--info); margin: 2px 0 2px; }
 .call.info i { background: var(--info); } .call.info em { color: var(--info); } .call.ok i { background: var(--ok); } .call.ok em { color: var(--ok); }
 .ins { display: grid; gap: 8px; } .ins div { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .ins div b { white-space: nowrap; }
 ul.notes { margin: 6px 0 0; padding-left: 18px; font-size: 14px; } ul.notes li { margin: 4px 0; }
@@ -381,7 +382,18 @@ ul.notes { margin: 6px 0 0; padding-left: 18px; font-size: 14px; } ul.notes li {
 
   function vSos() {
     var h = '<div class="head"><h1>Khẩn cấp</h1><span class="sub">Bấm vào số để gọi</span></div>';
-    h += '<div class="sos-grid">' + CALLS.map(function (c) { return '<a class="call ' + c[0] + '" href="' + tel(c[3]) + '"><i>' + c[1] + '</i><div><b>' + esc(c[2]) + '</b><em>' + esc(c[3]) + '</em>' + (c[4] ? '<span>' + esc(c[4]) + '</span>' : '') + '</div></a>'; }).join('') + '</div>';
+    h += '<div class="box warnbox" style="margin:0 0 12px"><h3>Gọi từ Thái Lan: đọc trước</h3><ul class="notes">' +
+      '<li>Bấm thẳng vào thẻ là gọi. Số Việt Nam đã có sẵn <b>+84</b>, số Thái đã có <b>+66</b>: gọi được bằng SIM nào cũng vậy, không cần thêm đầu số.</li>' +
+      '<li>Số khẩn cấp ngắn <b>1155, 1669, 191, 199</b> bấm thẳng, không thêm đầu số. Gọi bằng SIM có thoại đang bắt sóng ở Thái.</li>' +
+      '<li><b>eSIM du lịch thường chỉ có data, không có số điện thoại</b> nên không gọi điện thường được. Kiểm tra eSIM của anh có số Thái không; nếu không, để <b>SIM Việt Nam bật chuyển vùng (roaming) thoại</b> làm đường gọi.</li>' +
+      '<li>Hết cách gọi: nhờ lễ tân khách sạn hoặc ban tổ chức gọi giúp. Không gọi thử số khẩn cấp.</li></ul></div>';
+    var kind = function (n) {
+      var d = n.replace(/[^\d+]/g, '');
+      if (/^\+84/.test(d)) return 'Số Việt Nam · gọi quốc tế (SIM Việt Nam roaming hoặc eSIM có thoại)';
+      if (/^\+66/.test(d)) return 'Số Thái · gọi bằng SIM Thái: 0' + d.slice(3).replace(/^(2)(\d{3})(\d{4})$/, '$1 $2 $3');
+      return 'Số khẩn cấp Thái Lan · bấm thẳng, không thêm đầu số';
+    };
+    h += '<div class="sos-grid">' + CALLS.map(function (c) { return '<a class="call ' + c[0] + '" href="' + tel(c[3]) + '"><i>' + c[1] + '</i><div><b>' + esc(c[2]) + '</b><em>' + esc(c[3]) + '</em><small class="kind">' + esc(kind(c[3])) + '</small>' + (c[4] ? '<span>' + esc(c[4]) + '</span>' : '') + '</div></a>'; }).join('') + '</div>';
     if (INS) {
       h += '<section class="panel" style="margin-top:14px;border-top:4px solid var(--bad)"><h2>Bảo hiểm du lịch · ' + esc(INS.insurer) + '</h2><dl class="kv"><dt>Số hợp đồng</dt><dd><span class="code">' + esc(INS.policy) + '</span><button class="copy" data-copy="' + esc(INS.policy) + '">Sao chép</button></dd><dt>Chương trình</dt><dd>' + esc(INS.plan) + '</dd><dt>Thời hạn</dt><dd>' + esc(INS.period) + '</dd><dt>Người được BH</dt><dd>' + esc(INS.insured) + '</dd><dt>Cứu trợ 24/7</dt><dd><a href="' + tel(INS.sos) + '"><b>' + esc(INS.sos) + '</b></a> (' + esc(INS.sosName) + ')</dd></dl>' +
         '<div class="box"><h3>Khi gọi ' + esc(INS.sosName) + ', đọc ngay</h3><p>Họ tên · số hợp đồng ' + esc(INS.policy) + ' · chương trình ' + esc(INS.plan.split(' · ')[0]) + ' · thời hạn ' + esc(INS.period) + ' · đang ở đâu · chuyện gì xảy ra · số điện thoại để gọi lại.</p></div>' +
