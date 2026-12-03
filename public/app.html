@@ -238,9 +238,37 @@ ul.notes { margin: 6px 0 0; padding-left: 18px; font-size: 14px; } ul.notes li {
   function toast(m) { var t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 1800); }
   function tel(n) { return 'tel:' + n.replace(/[^\d+]/g, ''); }
 
+  // Timeline of a day = planned items + every meeting from the appointments list (single source of truth).
+  // A plain 'meet' item whose time range already holds a meeting is replaced by those meetings; its directions carry over.
+  function dayItems(d) {
+    var ms = (MEET || []).filter(function (m) { return m.day === d.id; }), carry = {};
+    var base = d.items.filter(function (it) {
+      if (it[2] !== 'meet') return true;
+      var inside = ms.filter(function (m) { return m.start >= it[0] && m.start < it[1]; });
+      if (!inside.length) return true;
+      if (it[5]) carry[inside[0].id] = it[5];
+      return false;
+    });
+    var meet = ms.map(function (m) {
+      return [m.start, m.end || m.start, 'meet', m.partner + (m.who ? ' · ' + m.who : ''), [m.where, m.note].filter(Boolean).join(' · '), carry[m.id] || m.dir || null, m.partner, m];
+    });
+    return base.concat(meet).sort(function (a, b) { return a[0].localeCompare(b[0]) || (a[2] === 'meet') - (b[2] === 'meet'); });
+  }
+  function apPill(m) {
+    var s = apStatus(m), e = m.email || {};
+    if (s === 'met') return ['Đã gặp', 'var(--ok-bg)', 'var(--ok)'];
+    if (s === 'confirmed') return ['Đã xác nhận', 'var(--ok-bg)', 'var(--ok)'];
+    if (s === 'skip') return ['Đã bỏ', 'var(--dim-bg)', 'var(--mute)'];
+    if (e.state === 'reply' && s !== 'sent') return ['Đã trả lời email', 'var(--info-bg)', 'var(--info)'];
+    if (s === 'sent' || e.state === 'sent') return ['Đã gửi email · chờ xác nhận', 'var(--info-bg)', 'var(--info)'];
+    if (e.label) return [e.label, 'var(--dim-bg)', 'var(--mute)'];
+    if (e.state === 'jay') return ['Anh Jay đã hẹn', 'var(--info-bg)', 'var(--info)'];
+    if (e.state === 'todo') return ['Chưa gửi email hẹn', 'var(--bad-bg)', 'var(--bad)'];
+    return null;
+  }
   function allEvents() {
     var out = [];
-    DAYS.forEach(function (d) { d.items.forEach(function (it) { out.push({ d: d, it: it, s: at(d.date, it[0]), e: at(d.date, it[1]) }); }); });
+    DAYS.forEach(function (d) { dayItems(d).forEach(function (it) { out.push({ d: d, it: it, s: at(d.date, it[0]), e: at(d.date, it[1]) }); }); });
     return out;
   }
 
@@ -283,11 +311,11 @@ ul.notes { margin: 6px 0 0; padding-left: 18px; font-size: 14px; } ul.notes li {
     h += '<div class="daytabs"><div class="filters">' + DAYS.map(function (x) { return '<button class="chip' + (x.id === day ? ' on' : '') + '" data-day="' + x.id + '">' + esc(x.label) + '</button>'; }).join('') + '</div></div>';
     h += '<p class="muted" style="margin:0 0 10px"><b style="color:var(--brand)">' + esc(d.title) + '</b></p>';
     h += '<div class="legend">' + Object.keys(TYPE).map(function (k) { return '<span class="tp tag-' + k + '">' + TYPE[k] + '</span>'; }).join('') + '</div>';
-    h += '<ol class="tl">' + d.items.map(function (it) {
+    h += '<ol class="tl">' + dayItems(d).map(function (it) {
       var s = at(d.date, it[0]), e = at(d.date, it[1]), st = now >= e ? ' past' : (now >= s ? ' live' : '');
-      var p = it[6] ? PARTNERS.filter(function (x) { return x.company === it[6]; })[0] : null;
+      var p = it[6] ? PARTNERS.filter(function (x) { return x.company === it[6]; })[0] : null, pill = it[7] ? apPill(it[7]) : null;
       return '<li class="ev tag-' + it[2] + st + '"><div class="tm">' + it[0] + '<span>' + it[1] + '</span></div><div class="card"><b>' + esc(it[3]) + '</b>' + (it[4] ? '<p>' + esc(it[4]) + '</p>' : '') +
-        '<div class="tags"><span class="tp">' + TYPE[it[2]] + '</span>' + (st === ' live' ? '<span class="pill" style="background:var(--ok-bg);color:var(--ok)">Đang diễn ra</span>' : '') + '</div>' +
+        '<div class="tags"><span class="tp">' + TYPE[it[2]] + '</span>' + (pill ? '<button class="pill" data-tabgo="appt" style="border:0;cursor:pointer;background:' + pill[1] + ';color:' + pill[2] + '">' + pill[0] + '</button>' : '') + (st === ' live' ? '<span class="pill" style="background:var(--ok-bg);color:var(--ok)">Đang diễn ra</span>' : '') + '</div>' +
         ((it[5] || p) ? '<div class="go">' + (it[5] ? '<button class="btn" data-dir="' + it[5] + '">Cách đi</button> ' : '') + (p ? '<button class="btn" data-partner="' + esc(p.key) + '">Brief ' + esc(p.company) + '</button>' : '') + '</div>' : '') + '</div></li>';
     }).join('') + '</ol>';
     return h;
