@@ -35,7 +35,7 @@ if (!ALLOWED.length) console.warn('ALLOWED_EMAILS is empty: nobody can sign in.'
 /* ───────── Storage (single JSON file, atomic writes) ───────── */
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const DB_FILE = path.join(DATA_DIR, 'db.json');
-let db = { trip: null, checks: {}, met: {}, log: [] };
+let db = { trip: null, checks: {}, met: {}, appt: {}, log: [] };
 try { db = Object.assign(db, JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))); } catch (e) { /* first run */ }
 function save() {
   const tmp = DB_FILE + '.tmp';
@@ -158,7 +158,7 @@ async function finishLogin(req, res, url) {
 }
 
 /* ───────── API ───────── */
-function stateFor() { return { checks: db.checks, met: db.met, log: db.log.slice(0, 60) }; }
+function stateFor() { return { checks: db.checks, met: db.met, appt: db.appt, log: db.log.slice(0, 60) }; }
 function validTrip(t) {
   return t && typeof t === 'object' && t.TRIP && Array.isArray(t.DAYS) && Array.isArray(t.CHECK) && Array.isArray(t.CALLS) && t.DIRS && typeof t.DIRS === 'object';
 }
@@ -192,6 +192,15 @@ async function handleApi(req, res, url, user) {
     if (!label) return send(res, 404, { error: 'Không tìm thấy mục checklist.' });
     db.checks[b.id] = { done: !!b.done, by: user.email, byName: shortName(user), at: new Date().toISOString() };
     pushLog(user, (b.done ? 'tích ✓ ' : 'bỏ tích ') + '“' + label + '”'); save();
+    return send(res, 200, stateFor());
+  }
+  if (p === '/api/appt' && req.method === 'POST') {
+    const b = await readJson(req, 4e3);
+    const m = ((db.trip && db.trip.MEETINGS) || []).find((x) => x.id === String(b.id || ''));
+    const LABEL = { '': 'xoá trạng thái', sent: 'đã gửi email hẹn', confirmed: 'đã xác nhận lịch', met: 'đã gặp', skip: 'bỏ buổi hẹn' };
+    if (!m || !(b.status in LABEL)) return send(res, 400, { error: 'Dữ liệu không hợp lệ.' });
+    db.appt[m.id] = { status: b.status, by: user.email, byName: shortName(user), at: new Date().toISOString() };
+    pushLog(user, LABEL[b.status] + ': ' + m.partner + ' (' + m.start + ')'); save();
     return send(res, 200, stateFor());
   }
   if (p === '/api/met' && req.method === 'POST') {

@@ -35,6 +35,17 @@ a { color: var(--accent); }
 .side button.tab:hover { background: rgba(255,255,255,.08); color: #fff; }
 .side button.tab.on { background: rgba(127,231,255,.16); color: #fff; }
 .side button.tab.sos { color: #ffb4ab; }
+.ap-day { margin: 6px 0 14px; } .ap-day h2 { font: 700 16px/22px var(--f-display); color: var(--brand); margin: 14px 0 8px; }
+.ap { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: 12px; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--t-meet); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+.ap.done { opacity: .6; } .ap.skip { opacity: .45; border-left-color: var(--line); } .ap.need { border-left-color: var(--bad); }
+.ap .tm { font: 700 15px/20px var(--f-display); color: var(--brand); } .ap .tm span { display: block; font: 500 12px var(--f-body); color: var(--mute); }
+.ap b.pn2 { display: block; font: 700 16px/22px var(--f-display); } .ap .who2 { font-size: 13.5px; color: #39426b; } .ap .where { font-size: 13px; color: var(--mute); margin-top: 2px; }
+.ap .mail { margin-top: 8px; font-size: 13px; border-radius: 8px; padding: 7px 10px; background: var(--dim-bg); color: #39426b; }
+.ap .mail.sent { background: var(--ok-bg); color: #0f5d2d; } .ap .mail.todo { background: var(--bad-bg); color: var(--bad); } .ap .mail.jay { background: var(--info-bg); color: var(--info); }
+.ap .mail b { font-weight: 700; } .ap .note2 { margin-top: 6px; font-size: 13px; color: var(--warn); }
+.ap .acts2 { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; align-items: center; } .ap .acts2 button { padding: 5px 10px; border-radius: 99px; border: 1px solid var(--line); background: #fff; font-size: 12.5px; font-weight: 600; }
+.ap .acts2 button.on { background: var(--ok); border-color: var(--ok); color: #fff; } .ap .acts2 button.on.sk { background: var(--mute); border-color: var(--mute); }
+.ap .by { font-size: 12px; color: var(--mute); }
 .side .count { background: #ffcf4d; color: #1d1600; border-radius: 999px; padding: 0 7px; font-size: 12px; }
 .side a.m-out { display: none; color: rgba(255,255,255,.6); text-decoration: none; padding: 9px 11px; font-weight: 600; white-space: nowrap; font-size: 14px; }
 .ck .by { display: block; margin-top: 3px; font-size: 12px; color: var(--ok); font-weight: 600; } .pc .by { font-size: 12px; color: var(--mute); }
@@ -187,6 +198,7 @@ ul.notes { margin: 6px 0 0; padding-left: 18px; font-size: 14px; } ul.notes li {
     <img class="m-logo" src="/assets/logo-matbao.svg" alt="Mắt Bão">
     <button class="tab" data-tab="home">Tổng quan</button>
     <button class="tab" data-tab="plan">Lịch từng ngày</button>
+    <button class="tab" data-tab="appt">Lịch hẹn <span class="count hidden" id="ap-count"></span></button>
     <button class="tab" data-tab="trip">Bay &amp; khách sạn</button>
     <button class="tab" data-tab="check">Checklist <span class="count" id="ck-count"></span></button>
     <button class="tab" data-tab="partners">Đối tác cần gặp</button>
@@ -207,7 +219,7 @@ ul.notes { margin: 6px 0 0; padding-left: 18px; font-size: 14px; } ul.notes li {
   var mapRoute = '';
   var ROUTE_OF = { bigc: 'bigc', 'bigc-back': 'bigc', 'airport-in': 'airport', 'airport-out': 'airport', t21: 't21' };
   var TRIP, DAYS, DIRS, CHECK, CALLS, PARTNERS, INS, NOTE, FOOD;
-  var ME = null, checks = {}, met = {}, LOG = [];
+  var ME = null, checks = {}, met = {}, appt = {}, LOG = [], MEET = [];
 
   /* ───────── Helpers ───────── */
   var $ = function (s) { return document.querySelector(s); };
@@ -219,7 +231,7 @@ ul.notes { margin: 6px 0 0; padding-left: 18px; font-size: 14px; } ul.notes li {
     return fetch(path, { method: body ? 'POST' : 'GET', credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json', 'X-Trip': '1' } : {}, body: body ? JSON.stringify(body) : undefined })
       .then(function (r) { if (r.status === 401) { location.href = '/login'; throw new Error('auth'); } return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Lỗi ' + r.status); return j; }); });
   }
-  function applyState(st) { checks = st.checks || {}; met = st.met || {}; LOG = st.log || []; }
+  function applyState(st) { checks = st.checks || {}; met = st.met || {}; appt = st.appt || {}; LOG = st.log || []; }
   var TYPE = { travel: 'Di chuyển', summit: 'Summit', meet: 'Gặp đối tác', meal: 'Ăn uống', free: 'Tự do', shop: 'Mua sắm' };
   function bkkNow() { return new Date(Date.now() + 7 * 3600e3); } // shift so getUTC* gives Bangkok wall time
   function at(date, hm) { return Date.parse(date + 'T' + hm + ':00+07:00'); }
@@ -381,7 +393,34 @@ ul.notes { margin: 6px 0 0; padding-left: 18px; font-size: 14px; } ul.notes li {
   }
 
   /* ───────── Render & bind ───────── */
-  var VIEWS = { home: vHome, plan: vPlan, trip: vTrip, check: vCheck, partners: vPartners, food: vFood, sos: vSos };
+  /* ───────── Appointments ───────── */
+  var MAIL = { sent: 'Đã gửi email', todo: 'Cần gửi email', jay: 'Jay đã hẹn trực tiếp', reply: 'Đã trả lời email của họ', none: 'Không cần email' };
+  function apStatus(m) { return (appt[m.id] && appt[m.id].status) || ''; }
+  function apNeeds(m) { var s = apStatus(m); return m.email && m.email.state === 'todo' && !s; }
+  function vAppt() {
+    var list = MEET || [], need = list.filter(apNeeds).length, conf = list.filter(function (m) { var s = apStatus(m); return s === 'confirmed' || s === 'met'; }).length;
+    var h = '<div class="head"><h1>Lịch hẹn đối tác</h1><span class="sub">' + list.length + ' buổi · ' + conf + ' đã xác nhận/đã gặp · bấm trạng thái để cập nhật cho cả đoàn</span></div>';
+    if (need) h += '<div class="banner bad"><b>Còn ' + need + ' email hẹn chưa gửi.</b> Gửi sớm để đối tác kịp xếp lịch.</div>';
+    if (!list.length) return h + '<p class="muted">Chưa có lịch hẹn trong dữ liệu chuyến đi.</p>';
+    DAYS.forEach(function (d) {
+      var ms = list.filter(function (m) { return m.day === d.id; }).sort(function (a, b) { return a.start.localeCompare(b.start); });
+      if (!ms.length) return;
+      h += '<div class="ap-day"><h2>' + esc(d.label) + ' · ' + esc(d.title) + '</h2>' + ms.map(function (m) {
+        var s = apStatus(m), e = m.email || { state: 'none' }, x = appt[m.id];
+        var p = PARTNERS.filter(function (q) { return q.company === m.partner || q.key === m.partnerKey; })[0];
+        var mail = '<div class="mail ' + (s === 'sent' || s === 'confirmed' || s === 'met' ? 'sent' : e.state) + '"><b>✉ ' + (s === 'sent' && e.state === 'todo' ? 'Đã gửi email' : MAIL[e.state] || '') + '</b>' +
+          (e.date ? ' · ' + esc(e.date) : '') + (e.to ? '<br>Tới: ' + esc(e.to) : '') + (e.subject ? '<br>Tiêu đề: “' + esc(e.subject) + '”' : '') + (e.text ? '<br>' + esc(e.text) : '') + '</div>';
+        return '<div class="ap' + (s === 'met' ? ' done' : s === 'skip' ? ' skip' : apNeeds(m) ? ' need' : '') + '"><div class="tm">' + esc(m.start) + (m.end ? '<span>' + esc(m.end) + '</span>' : '') + '</div><div>' +
+          '<b class="pn2">' + esc(m.partner) + '</b><div class="who2">' + esc(m.who || '') + '</div>' + (m.where ? '<div class="where">📍 ' + esc(m.where) + '</div>' : '') + mail +
+          (m.note ? '<div class="note2">' + esc(m.note) + '</div>' : '') +
+          '<div class="acts2">' + [['sent', 'Đã gửi'], ['confirmed', 'Đã xác nhận'], ['met', 'Đã gặp'], ['skip', 'Bỏ']].map(function (o) { return '<button data-appt="' + esc(m.id) + '" data-s="' + o[0] + '" class="' + (s === o[0] ? 'on' + (o[0] === 'skip' ? ' sk' : '') : '') + '">' + o[1] + '</button>'; }).join('') +
+          (p ? '<button data-partner="' + esc(p.key) + '">Brief</button>' : '') + (x && x.by ? '<span class="by">' + who(x) + '</span>' : '') + '</div></div></div>';
+      }).join('') + '</div>';
+    });
+    return h;
+  }
+
+  var VIEWS = { home: vHome, plan: vPlan, appt: vAppt, trip: vTrip, check: vCheck, partners: vPartners, food: vFood, sos: vSos };
   var cdTimer = null;
   function render() {
     document.querySelectorAll('.side .tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); });
@@ -389,6 +428,7 @@ ul.notes { margin: 6px 0 0; padding-left: 18px; font-size: 14px; } ul.notes li {
     var v = $('#view'); v.innerHTML = VIEWS[tab](); bind(v);
     var left = 0; CHECK.forEach(function (g) { g[1].forEach(function (c) { if (!checks[c[0]]) left++; }); });
     $('#ck-count').textContent = left; $('#ck-count').classList.toggle('hidden', !left);
+    var apn = (MEET || []).filter(apNeeds).length; $('#ap-count').textContent = apn; $('#ap-count').classList.toggle('hidden', !apn);
     clearInterval(cdTimer);
     var cd = $('#cd');
     if (cd) { var tick = function () { var ms = at(TRIP.flights[0].date, TRIP.flights[0].dep) - Date.now(); if (ms < 0) return render(); var d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60; cd.textContent = d + ' ngày ' + h + ' giờ ' + m + ' phút'; }; tick(); cdTimer = setInterval(tick, 30000); }
@@ -403,6 +443,7 @@ ul.notes { margin: 6px 0 0; padding-left: 18px; font-size: 14px; } ul.notes li {
     c.querySelectorAll('[data-tabgo]').forEach(function (b) { b.addEventListener('click', function () { go(b.getAttribute('data-tabgo')); }); });
     c.querySelectorAll('[data-pf]').forEach(function (b) { b.addEventListener('click', function () { pf = b.getAttribute('data-pf'); render(); }); });
     c.querySelectorAll('[data-ck]').forEach(function (i) { i.addEventListener('change', function () { var id = i.getAttribute('data-ck'); i.disabled = true; api('/api/check', { id: id, done: i.checked }).then(function (st) { applyState(st); render(); }).catch(function (e) { if (e.message !== 'auth') { toast(e.message); render(); } }); }); });
+    c.querySelectorAll('[data-appt]').forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-appt'), v = b.getAttribute('data-s'); api('/api/appt', { id: id, status: apStatus({ id: id }) === v ? '' : v }).then(function (st) { applyState(st); render(); }).catch(function (er) { if (er.message !== 'auth') toast(er.message); }); }); });
     c.querySelectorAll('[data-met]').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); var k = b.getAttribute('data-met'), v = b.getAttribute('data-v'); api('/api/met', { key: k, v: metV(k) === v ? '' : v }).then(function (st) { applyState(st); render(); }).catch(function (er) { if (er.message !== 'auth') toast(er.message); }); }); });
     c.querySelectorAll('[data-copy]').forEach(function (b) { b.addEventListener('click', function () { var t = b.getAttribute('data-copy'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('Đã sao chép ' + t); }, function () { toast(t); }); }); });
   }
@@ -419,7 +460,7 @@ ul.notes { margin: 6px 0 0; padding-left: 18px; font-size: 14px; } ul.notes li {
         .catch(function (er) { $('#upmsg').textContent = 'Không tải được: ' + (er.message || 'file không hợp lệ'); });
     });
   }
-  function useData(d) { TRIP = d.TRIP; DAYS = d.DAYS; DIRS = d.DIRS; CHECK = d.CHECK; CALLS = d.CALLS; PARTNERS = d.PARTNERS || []; INS = d.INS; NOTE = d.NOTE; FOOD = d.FOOD; }
+  function useData(d) { TRIP = d.TRIP; DAYS = d.DAYS; DIRS = d.DIRS; CHECK = d.CHECK; CALLS = d.CALLS; PARTNERS = d.PARTNERS || []; INS = d.INS; NOTE = d.NOTE; FOOD = d.FOOD; MEET = d.MEETINGS || []; }
   function refresh() { if (document.hidden || !TRIP) return; api('/api/state').then(function (st) { var before = JSON.stringify([checks, met]); applyState(st); if (JSON.stringify([checks, met]) !== before && !$('#drawer-root').innerHTML) render(); }).catch(function () {}); }
   document.addEventListener('visibilitychange', refresh);
   var h0 = (location.hash || '').slice(1); if (VIEWS[h0]) tab = h0;
